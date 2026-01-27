@@ -1,59 +1,55 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, StyleSheet, TouchableOpacity, ScrollView, Alert } from 'react-native';
+import {
+    View,
+    Text,
+    TextInput,
+    StyleSheet,
+    TouchableOpacity,
+    ScrollView,
+    Alert,
+} from 'react-native';
+import { Picker } from '@react-native-picker/picker';
 
 export default function AddScreen({ navigation }) {
     const [image, setImage] = useState('');
     const [name, setName] = useState('');
-    const [material, setMaterial] = useState('');
+    const [material, setMaterial] = useState('Plastic');
     const [quantity, setQuantity] = useState('1');
     const [loading, setLoading] = useState(false);
-    const API_URL = 'https://c346-ca2-team11.onrender.com/addrecyclable';
-    
+
+    const BASE_URL = 'https://c346-ca2-team11.onrender.com/addrecyclable';
+
     const cleanQty = (val) => {
-    const digits = val.replace(/[^0-9]/g, '');
-    return digits === '' ? '' : String(parseInt(digits, 10));
-};
+        const digits = val.replace(/[^0-9]/g, '');
+        return digits === '' ? '' : String(parseInt(digits, 10));
+    };
 
     const handleAdd = async () => {
-        const trimmedName = name.trim();
-        const trimmedMaterial = material.trim();
-        const trimmedImage = image.trim();
-
-        if (!trimmedName || !trimmedMaterial) {
-            Alert.alert('Missing fields', 'Please fill in Item Name and Material.');
+        if (!name.trim()) {
+            Alert.alert('Missing field', 'Please enter an item name.');
             return;
         }
 
-        const qtyNum = parseInt(quantity || '0', 10);
-        
         const payload = {
-            image: trimmedImage,
-            name: trimmedName,
-            material: trimmedMaterial,
-            quantity: qtyNum,
+            image: image.trim(),
+            name: name.trim(),
+            material,
+            quantity: parseInt(quantity || '0', 10),
         };
 
         try {
             setLoading(true);
-
-            // Using native fetch with POST method
-            const response = await fetch(API_URL, {
+            const res = await fetch(BASE_URL, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),
             });
 
-            if (!response.ok) {
-                const errorData = await response.json();
-                throw new Error(errorData.message || 'Failed to add item');
-            }
+            if (!res.ok) throw new Error('Add failed');
 
-            Alert.alert('Success', 'Item added to collection!');
-            navigation.navigate('List');
-        } catch (e) {
-            Alert.alert('Add failed', e.message || 'Something went wrong.');
+            navigation.goBack();
+        } catch (err) {
+            Alert.alert('Error', 'Failed to add item.');
         } finally {
             setLoading(false);
         }
@@ -63,14 +59,13 @@ export default function AddScreen({ navigation }) {
         <ScrollView style={styles.container} contentContainerStyle={styles.content}>
             <Text style={styles.header}>Add Recyclable Item</Text>
 
-            <Text style={styles.label}>Image URL (optional)</Text>
+            <Text style={styles.label}>Image URL</Text>
             <TextInput
                 style={styles.input}
                 value={image}
                 onChangeText={setImage}
                 placeholder="https://..."
-                placeholderTextColor="#999"
-                autoCapitalize="none"
+                placeholderTextColor="#7a8a84"
             />
 
             <Text style={styles.label}>Item Name</Text>
@@ -79,17 +74,22 @@ export default function AddScreen({ navigation }) {
                 value={name}
                 onChangeText={setName}
                 placeholder="e.g. Plastic Bottle"
-                placeholderTextColor="#999"
+                placeholderTextColor="#7a8a84"
             />
 
             <Text style={styles.label}>Material</Text>
-            <TextInput
-                style={styles.input}
-                value={material}
-                onChangeText={setMaterial}
-                placeholder="e.g. Plastic"
-                placeholderTextColor="#999"
-            />
+            <View style={styles.pickerWrap}>
+                <Picker
+                    selectedValue={material}
+                    onValueChange={(value) => setMaterial(value)}
+                >
+                    <Picker.Item label="Plastic" value="Plastic" />
+                    <Picker.Item label="Paper" value="Paper" />
+                    <Picker.Item label="Cardboard" value="Cardboard" />
+                    <Picker.Item label="Metal" value="Metal" />
+                    <Picker.Item label="Glass" value="Glass" />
+                </Picker>
+            </View>
 
             <Text style={styles.label}>Quantity</Text>
             <TextInput
@@ -97,23 +97,19 @@ export default function AddScreen({ navigation }) {
                 value={quantity}
                 onChangeText={(t) => setQuantity(cleanQty(t))}
                 keyboardType="numeric"
-                placeholder="1"
-                placeholderTextColor="#999"
             />
 
             <TouchableOpacity
-                style={[styles.button, styles.addBtn, loading ? styles.disabled : null]}
+                style={[styles.button, styles.addBtn, loading && styles.disabled]}
                 onPress={handleAdd}
                 disabled={loading}
-                activeOpacity={0.85}
             >
-                <Text style={styles.btnText}>{loading ? 'Adding...' : 'Add Item'}</Text>
+                <Text style={styles.btnText}>Add Item</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
                 style={[styles.button, styles.cancelBtn]}
                 onPress={() => navigation.goBack()}
-                activeOpacity={0.85}
             >
                 <Text style={styles.btnText}>Go Back</Text>
             </TouchableOpacity>
@@ -122,22 +118,35 @@ export default function AddScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#FFF' },
-    content: { padding: 20, paddingBottom: 40 },
-    header: { fontSize: 26, fontWeight: 'bold', color: '#000', marginBottom: 18 },
-    label: { fontWeight: 'bold', color: '#2E7D32', marginTop: 14, marginBottom: 6 },
+    container: { flex: 1, backgroundColor: '#d6faf2' },
+    content: { padding: 20 },
+    header: { fontSize: 26, fontWeight: '900', marginBottom: 20 },
+    label: { fontWeight: '800', color: '#2E7D32', marginTop: 14 },
     input: {
+        backgroundColor: '#f3fbf7',
         borderWidth: 1,
-        borderColor: '#ddd',
-        paddingHorizontal: 12,
-        paddingVertical: 12,
-        borderRadius: 10,
+        borderColor: '#dcefe4',
+        borderRadius: 14,
+        padding: 12,
         fontSize: 16,
-        color: '#000',
+        marginTop: 6,
     },
-    button: { padding: 15, borderRadius: 10, alignItems: 'center', marginTop: 14 },
+    pickerWrap: {
+        backgroundColor: '#f3fbf7',
+        borderWidth: 1,
+        borderColor: '#dcefe4',
+        borderRadius: 14,
+        marginTop: 6,
+        overflow: 'hidden',
+    },
+    button: {
+        padding: 16,
+        borderRadius: 16,
+        alignItems: 'center',
+        marginTop: 18,
+    },
     addBtn: { backgroundColor: '#2E7D32' },
     cancelBtn: { backgroundColor: '#000' },
-    btnText: { color: '#FFF', fontWeight: 'bold', fontSize: 16 },
+    btnText: { color: '#FFF', fontWeight: '900' },
     disabled: { opacity: 0.6 },
 });
