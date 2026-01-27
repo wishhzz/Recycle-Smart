@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, Image, TextInput, ScrollView, TouchableOpacity, Alert } from 'react-native';
-import { api } from '../api';
 
 export default function EditScreen({ route, navigation }) {
     const { item } = route.params;
@@ -10,6 +9,9 @@ export default function EditScreen({ route, navigation }) {
     const [material, setMaterial] = useState(item.material || '');
     const [quantity, setQuantity] = useState(item.quantity?.toString() || '0');
     const [loading, setLoading] = useState(false);
+
+    // Using your established backend route pattern
+    const BASE_URL = `https://c346-ca2-team11.onrender.com/recyclable/${item.id}`;
 
     const cleanQty = (val) => {
         const digits = val.replace(/[^0-9]/g, '');
@@ -27,11 +29,7 @@ export default function EditScreen({ route, navigation }) {
         }
 
         const qtyNum = parseInt(quantity || '0', 10);
-        if (Number.isNaN(qtyNum) || qtyNum < 0) {
-            Alert.alert('Invalid quantity', 'Quantity must be a number (0 or more).');
-            return;
-        }
-
+        
         const payload = {
             image: trimmedImage,
             name: trimmedName,
@@ -41,40 +39,49 @@ export default function EditScreen({ route, navigation }) {
 
         try {
             setLoading(true);
-            await api.updateItem(item.id, payload);
+            const response = await fetch(BASE_URL, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            });
+
+            if (!response.ok) throw new Error('Update failed');
+
+            Alert.alert('Success', 'Item updated successfully!');
             navigation.goBack();
         } catch (e) {
-            Alert.alert('Update failed', e?.message || 'Something went wrong.');
+            Alert.alert('Error', e.message);
         } finally {
             setLoading(false);
         }
     };
 
     const handleDelete = async () => {
-        Alert.alert(
-            "Delete Item",
-            "Are you sure you want to remove this item?",
-            [
-                { text: "Cancel", style: "cancel" },
-                {
-                    text: "Delete",
-                    style: "destructive",
-                    onPress: async () => {
-                        try {
-                            setLoading(true);
-                            await api.deleteItem(item.id);
-                            navigation.goBack();
-                        } catch (error) {
-                            Alert.alert('Delete failed', error?.message || 'Something went wrong.');
-                        } finally {
-                            setLoading(false);
-                        }
+        Alert.alert("Delete Item", "Are you sure you want to remove this item?", [
+            { text: "Cancel", style: "cancel" },
+            {
+                text: "Delete",
+                style: "destructive",
+                onPress: async () => {
+                    try {
+                        setLoading(true);
+                        const response = await fetch(BASE_URL, {
+                            method: 'DELETE',
+                        });
+
+                        if (!response.ok) throw new Error('Delete failed');
+
+                        navigation.goBack();
+                    } catch (error) {
+                        Alert.alert('Error', error.message);
+                    } finally {
+                        setLoading(false);
                     }
                 }
-            ]
-        );
+            }
+        ]);
     };
-
+    
     return (
         <ScrollView style={styles.container}>
             <Image

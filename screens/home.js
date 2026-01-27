@@ -2,15 +2,24 @@ import React, { useCallback, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, SafeAreaView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
-import { api } from '../api';
 
 export default function HomeScreen({ navigation }) {
     const [totalItemsQty, setTotalItemsQty] = useState(null);
     const [totalMaterials, setTotalMaterials] = useState(null);
 
+    // 1. Define your URL here (add your specific endpoint, e.g., /items)
+    const API_URL = 'https://c346-ca2-team11.onrender.com/allrecyclable';
+
     const loadStats = async () => {
         try {
-            const data = await api.getAllItems();
+            // 2. Use the native fetch API
+            const response = await fetch(API_URL);
+            
+            if (!response.ok) {
+                throw new Error('Server response was not ok');
+            }
+
+            const data = await response.json();
             const items = Array.isArray(data) ? data : [];
 
             const qtySum = items.reduce((sum, item) => {
@@ -27,6 +36,7 @@ export default function HomeScreen({ navigation }) {
             setTotalItemsQty(qtySum);
             setTotalMaterials(uniqueMaterials.size);
         } catch (e) {
+            console.error("Fetch error:", e); // Helpful for debugging
             setTotalItemsQty(0);
             setTotalMaterials(0);
         }

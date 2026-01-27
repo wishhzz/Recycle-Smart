@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, StyleSheet, TouchableOpacity, ScrollView, Alert } from 'react-native';
-import { api } from '../api';
 
 export default function AddScreen({ navigation }) {
     const [image, setImage] = useState('');
@@ -8,11 +7,12 @@ export default function AddScreen({ navigation }) {
     const [material, setMaterial] = useState('');
     const [quantity, setQuantity] = useState('1');
     const [loading, setLoading] = useState(false);
-
+    const API_URL = 'https://c346-ca2-team11.onrender.com/addrecyclable';
+    
     const cleanQty = (val) => {
-        const digits = val.replace(/[^0-9]/g, '');
-        return digits === '' ? '' : String(parseInt(digits, 10));
-    };
+    const digits = val.replace(/[^0-9]/g, '');
+    return digits === '' ? '' : String(parseInt(digits, 10));
+};
 
     const handleAdd = async () => {
         const trimmedName = name.trim();
@@ -25,11 +25,7 @@ export default function AddScreen({ navigation }) {
         }
 
         const qtyNum = parseInt(quantity || '0', 10);
-        if (Number.isNaN(qtyNum) || qtyNum < 0) {
-            Alert.alert('Invalid quantity', 'Quantity must be a number (0 or more).');
-            return;
-        }
-
+        
         const payload = {
             image: trimmedImage,
             name: trimmedName,
@@ -39,10 +35,25 @@ export default function AddScreen({ navigation }) {
 
         try {
             setLoading(true);
-            await api.addItem(payload);
+
+            // Using native fetch with POST method
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(payload),
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.message || 'Failed to add item');
+            }
+
+            Alert.alert('Success', 'Item added to collection!');
             navigation.navigate('List');
         } catch (e) {
-            Alert.alert('Add failed', e?.message || 'Something went wrong.');
+            Alert.alert('Add failed', e.message || 'Something went wrong.');
         } finally {
             setLoading(false);
         }

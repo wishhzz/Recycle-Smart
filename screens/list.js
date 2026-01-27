@@ -1,19 +1,31 @@
 import React, { useState, useCallback } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
 import Item from '../components/Item';
-import { api } from '../api';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 
 export default function ListScreen({ navigation }) {
     const [items, setItems] = useState([]);
+    
+    // Define the URL for your items collection
+    const API_URL = 'https://c346-ca2-team11.onrender.com/allrecyclable';
 
     const fetchData = async () => {
         try {
-            const data = await api.getAllItems();
+            // Replace api.getAllItems() with native fetch
+            const response = await fetch(API_URL);
+            
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+
+            const data = await response.json();
+            
+            // Ensure data is an array before setting state
             setItems(Array.isArray(data) ? data : []);
         } catch (error) {
             console.error("Fetch failed:", error);
+            setItems([]); // Clear list or show error state on failure
         }
     };
 
