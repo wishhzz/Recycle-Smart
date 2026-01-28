@@ -118,7 +118,7 @@ export default function AddScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#d6faf2' },
+    container: { flex: 1, backgroundColor: '#91e06c' },
     content: { padding: 20 },
     header: { fontSize: 26, fontWeight: '900', marginBottom: 20 },
     label: { fontWeight: '800', color: '#2E7D32', marginTop: 14 },

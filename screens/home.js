@@ -94,7 +94,6 @@ export default function HomeScreen({ navigation }) {
                 </View>
             </View>
 
-            {/* DAILY TIP */}
             <View style={styles.tipCard}>
                 <Text style={styles.tipTitle}>💡 Recycling Tip</Text>
                 <Text style={styles.tipText}>
@@ -102,7 +101,6 @@ export default function HomeScreen({ navigation }) {
                 </Text>
             </View>
 
-            {/* WEEKLY GOAL */}
             <View style={styles.goalCard}>
                 <Text style={styles.goalTitle}>🎯 Weekly Goal</Text>
                 <Text style={styles.goalText}>
@@ -145,7 +143,6 @@ export default function HomeScreen({ navigation }) {
                 </TouchableOpacity>
             </View>
 
-            {/* SUMMARY MODAL */}
             <Modal transparent visible={summaryOpen} animationType="fade">
                 <Pressable style={styles.backdrop} onPress={() => setSummaryOpen(false)}>
                     <Pressable style={styles.modalCard} onPress={() => {}}>
@@ -189,7 +186,7 @@ export default function HomeScreen({ navigation }) {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#d6faf2',
+        backgroundColor: '#91e06c',
         paddingHorizontal: 25,
     },
     header: {
@@ -199,10 +196,11 @@ const styles = StyleSheet.create({
     title: {
         fontSize: 36,
         fontWeight: '900',
+        color: '#e9fcf0',
     },
     tagline: {
         fontSize: 14,
-        color: '#666',
+        color: '#111111',
         marginTop: 5,
     },
 

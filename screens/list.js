@@ -1,31 +1,29 @@
 import React, { useState, useCallback } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator } from 'react-native'; 
 import Item from '../components/Item';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 
 export default function ListScreen({ navigation }) {
     const [items, setItems] = useState([]);
-    
-    // Define the URL for your items collection
+    const [loading, setLoading] = useState(true); 
+
     const API_URL = 'https://c346-ca2-team11.onrender.com/allrecyclable';
 
     const fetchData = async () => {
+        setLoading(true); 
         try {
-            // Replace api.getAllItems() with native fetch
             const response = await fetch(API_URL);
-            
             if (!response.ok) {
                 throw new Error('Network response was not ok');
             }
-
             const data = await response.json();
-            
-            // Ensure data is an array before setting state
             setItems(Array.isArray(data) ? data : []);
         } catch (error) {
             console.error("Fetch failed:", error);
-            setItems([]); // Clear list or show error state on failure
+            setItems([]);
+        } finally {
+            setLoading(false); 
         }
     };
 
@@ -35,6 +33,18 @@ export default function ListScreen({ navigation }) {
         }, [])
     );
 
+    const renderEmptyState = () => {
+        if (loading) {
+            return (
+                <View style={styles.centerContainer}>
+                    <ActivityIndicator size="large" color="#2E7D32" />
+                    <Text style={styles.emptyText}>Loading items...</Text>
+                </View>
+            );
+        }
+        return <Text style={styles.emptyText}>No items have been added.</Text>;
+    };
+
     return (
         <View style={styles.container}>
             <View style={styles.headerContainer}>
@@ -42,7 +52,7 @@ export default function ListScreen({ navigation }) {
                     style={styles.backButton}
                     onPress={() => navigation.navigate('Home')}
                 >
-                    <Ionicons name="arrow-back" size={24} color="#2E7D32" />
+                    <Ionicons name="arrow-back" size={24} color="#e2dede" />
                     <Text style={styles.backText}>Home</Text>
                 </TouchableOpacity>
                 <Text style={styles.headerText}>My Recyclables</Text>
@@ -60,7 +70,7 @@ export default function ListScreen({ navigation }) {
                         }}
                     />
                 )}
-                ListEmptyComponent={<Text style={styles.emptyText}>No items found.</Text>}
+                ListEmptyComponent={renderEmptyState} 
             />
 
             <TouchableOpacity
@@ -75,34 +85,21 @@ export default function ListScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#d6faf2' },
-
+    container: { flex: 1, backgroundColor: '#91e06c' },
     headerContainer: {
         paddingTop: 50,
         paddingBottom: 15,
         paddingHorizontal: 16,
-        backgroundColor: '#c9efd4',
+        backgroundColor: '#2E7D32',
         elevation: 2,
     },
-    backButton: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        marginBottom: 8,
-    },
-    backText: {
-        color: '#2E7D32',
-        fontWeight: 'bold',
-        fontSize: 16,
-        marginLeft: 4,
-    },
-    headerText: {
-        fontSize: 28,
-        fontWeight: 'bold',
-        color: '#000000',
-    },
-
-    emptyText: { textAlign: 'center', marginTop: 50, color: '#0288D1' },
-
+    backButton: { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
+    backText: { color: '#e2dede', fontWeight: 'bold', fontSize: 16, marginLeft: 4 },
+    headerText: { fontSize: 28, fontWeight: 'bold', color: '#ffffff' },
+    
+    emptyText: { textAlign: 'center', marginTop: 20, color: '#0288D1' },
+    centerContainer: { marginTop: 50, alignItems: 'center', justifyContent: 'center' }, 
+    
     fab: {
         position: 'absolute',
         width: 60,
@@ -115,9 +112,5 @@ const styles = StyleSheet.create({
         borderRadius: 30,
         elevation: 8,
     },
-    fabIcon: {
-        fontSize: 30,
-        color: 'white',
-        fontWeight: 'bold',
-    }
+    fabIcon: { fontSize: 30, color: 'white', fontWeight: 'bold' }
 });
