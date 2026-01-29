@@ -20,11 +20,19 @@ export default function HomeScreen({ navigation }) {
     const [materialBreakdown, setMaterialBreakdown] = useState({});
     const [summaryOpen, setSummaryOpen] = useState(false);
 
-    const BASE_URL = 'https://c346-ca2-team11.onrender.com';
+    // Primary and backup server URLs
+    const PRIMARY_URL = 'https://c346-ca2-team11.onrender.com';
+    const BACKUP_URL = 'https://ca2-team11-server.onrender.com';
 
-    const loadStats = async () => {
+    const loadStats = async (useBackup = false) => {
         try {
-            const res = await fetch(`${BASE_URL}/allrecyclable`);
+            const baseUrl = useBackup ? BACKUP_URL : PRIMARY_URL;
+            const res = await fetch(`${baseUrl}/allrecyclable`);
+
+            if (!res.ok) {
+                throw new Error(`Server responded with ${res.status}`);
+            }
+
             const data = await res.json();
             const items = Array.isArray(data) ? data : [];
 
@@ -54,10 +62,25 @@ export default function HomeScreen({ navigation }) {
             setTotalItemsQty(qtySum);
             setTotalMaterials(usedMaterials);
             setMaterialBreakdown(breakdown);
-        } catch {
-            setTotalItemsQty(0);
-            setTotalMaterials(0);
-            setMaterialBreakdown({});
+
+            // Log silently for debugging (user won't see this)
+            if (useBackup) {
+                console.log('Loaded stats from backup server');
+            }
+
+        } catch (error) {
+            console.error('Error loading stats:', error.message);
+
+            // If primary server fails, try backup
+            if (!useBackup) {
+                console.log('Primary server failed, trying backup...');
+                loadStats(true); // Try backup server
+            } else {
+                // Both servers failed - reset to zero
+                setTotalItemsQty(0);
+                setTotalMaterials(0);
+                setMaterialBreakdown({});
+            }
         }
     };
 
@@ -68,7 +91,6 @@ export default function HomeScreen({ navigation }) {
     );
 
     const carbonSavedKg = (totalItemsQty * 0.3).toFixed(1);
-
     const progress = Math.min(totalItemsQty / WEEKLY_GOAL, 1);
     const progressPercent = Math.round(progress * 100);
 
@@ -203,7 +225,6 @@ const styles = StyleSheet.create({
         color: '#111111',
         marginTop: 5,
     },
-
     statsContainer: {
         flexDirection: 'row',
         justifyContent: 'space-between',
@@ -225,7 +246,6 @@ const styles = StyleSheet.create({
         fontSize: 12,
         color: '#999',
     },
-
     tipCard: {
         backgroundColor: '#ffffff',
         borderRadius: 16,
@@ -240,7 +260,6 @@ const styles = StyleSheet.create({
         color: '#555',
         fontWeight: '600',
     },
-
     goalCard: {
         backgroundColor: '#ffffff',
         borderRadius: 16,
@@ -270,7 +289,6 @@ const styles = StyleSheet.create({
         color: '#2E7D32',
         fontWeight: '800',
     },
-
     footer: {
         marginTop: 'auto',
         marginBottom: 40,
@@ -312,7 +330,6 @@ const styles = StyleSheet.create({
         color: '#2E7D32',
         fontWeight: '600',
     },
-
     backdrop: {
         flex: 1,
         backgroundColor: 'rgba(0,0,0,0.35)',

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
     View,
     Text,
@@ -9,6 +9,7 @@ import {
     Alert,
 } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function AddScreen({ navigation }) {
     const [image, setImage] = useState('');
@@ -17,11 +18,126 @@ export default function AddScreen({ navigation }) {
     const [quantity, setQuantity] = useState('1');
     const [loading, setLoading] = useState(false);
 
-    const BASE_URL = 'https://c346-ca2-team11.onrender.com/addrecyclable';
+    // Server URLs
+    const PRIMARY_URL = 'https://c346-ca2-team11.onrender.com/addrecyclable';
+    const BACKUP_URL = 'https://ca2-team11-server.onrender.com/addrecyclable';
+
+    // Key for storing pending items
+    const PENDING_ITEMS_KEY = '@pending_recyclable_items';
 
     const cleanQty = (val) => {
         const digits = val.replace(/[^0-9]/g, '');
         return digits === '' ? '' : String(parseInt(digits, 10));
+    };
+
+    // Function to add item to primary server
+    const addToPrimary = async (itemData) => {
+        try {
+            const res = await fetch(PRIMARY_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(itemData),
+            });
+            return res.ok;
+        } catch (error) {
+            console.error('Primary server add failed:', error.message);
+            return false;
+        }
+    };
+
+    // Function to add item to backup server
+    const addToBackup = async (itemData) => {
+        try {
+            const res = await fetch(BACKUP_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(itemData),
+            });
+            return res.ok;
+        } catch (error) {
+            console.error('Backup server add failed:', error.message);
+            return false;
+        }
+    };
+
+    // Function to save pending item to AsyncStorage
+    const savePendingItem = async (itemData) => {
+        try {
+            const existingItemsJson = await AsyncStorage.getItem(PENDING_ITEMS_KEY);
+            const existingItems = existingItemsJson ? JSON.parse(existingItemsJson) : [];
+
+            const newItem = {
+                ...itemData,
+                id: Date.now(), // Temporary ID
+                createdAt: new Date().toISOString(),
+            };
+
+            existingItems.push(newItem);
+            await AsyncStorage.setItem(PENDING_ITEMS_KEY, JSON.stringify(existingItems));
+
+            console.log('Item saved to pending queue');
+            return true;
+        } catch (error) {
+            console.error('Failed to save pending item:', error);
+            return false;
+        }
+    };
+
+    // Function to retry pending items when primary server is back
+    const retryPendingItems = async () => {
+        try {
+            const pendingItemsJson = await AsyncStorage.getItem(PENDING_ITEMS_KEY);
+            if (!pendingItemsJson) return;
+
+            const pendingItems = JSON.parse(pendingItemsJson);
+            if (pendingItems.length === 0) return;
+
+            console.log(`Found ${pendingItems.length} pending items to retry`);
+
+            const successfulItems = [];
+            const failedItems = [];
+
+            for (const item of pendingItems) {
+                const success = await addToPrimary(item);
+                if (success) {
+                    console.log(`Successfully synced pending item: ${item.name}`);
+                    successfulItems.push(item.id);
+                } else {
+                    failedItems.push(item);
+                }
+            }
+
+            // Update pending items (remove successful ones)
+            if (successfulItems.length > 0) {
+                const remainingItems = pendingItems.filter(item => !successfulItems.includes(item.id));
+                await AsyncStorage.setItem(PENDING_ITEMS_KEY, JSON.stringify(remainingItems));
+                console.log(`Synced ${successfulItems.length} items to primary server`);
+            }
+
+            // If all failed, keep them in pending queue
+            if (failedItems.length === pendingItems.length) {
+                console.log('Primary server still down, keeping items in queue');
+            }
+
+        } catch (error) {
+            console.error('Failed to retry pending items:', error);
+        }
+    };
+
+    // Check primary server status and retry pending items
+    const checkPrimaryServer = async () => {
+        try {
+            const testRes = await fetch('https://c346-ca2-team11.onrender.com/allrecyclable');
+            if (testRes.ok) {
+                console.log('Primary server is online, attempting to sync pending items...');
+                await retryPendingItems();
+                return true;
+            }
+            return false;
+        } catch (error) {
+            console.log('Primary server is offline');
+            return false;
+        }
     };
 
     const handleAdd = async () => {
@@ -37,23 +153,73 @@ export default function AddScreen({ navigation }) {
             quantity: parseInt(quantity || '0', 10),
         };
 
+        setLoading(true);
+
         try {
-            setLoading(true);
-            const res = await fetch(BASE_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload),
-            });
+            // Step 1: Try to add to primary server first
+            const primarySuccess = await addToPrimary(payload);
 
-            if (!res.ok) throw new Error('Add failed');
+            if (primarySuccess) {
+                console.log('Successfully added to primary server');
 
-            navigation.goBack();
-        } catch (err) {
-            Alert.alert('Error', 'Failed to add item.');
-        } finally {
+                // Step 2: Also try to add to backup server (if primary succeeded)
+                try {
+                    const backupSuccess = await addToBackup(payload);
+                    if (backupSuccess) {
+                        console.log('Also added to backup server');
+                    } else {
+                        console.log('Failed to add to backup server, but primary succeeded');
+                    }
+                } catch (backupError) {
+                    console.log('Backup server failed, but primary succeeded');
+                }
+
+                navigation.goBack();
+                return;
+            }
+
+            // If primary failed, try backup server
+            console.log('Primary server failed, trying backup...');
+            const backupSuccess = await addToBackup(payload);
+
+            if (backupSuccess) {
+                console.log('Added to backup server successfully');
+
+                // Save to pending queue for later sync with primary
+                const savedToQueue = await savePendingItem(payload);
+                if (savedToQueue) {
+                    Alert.alert(
+                        'Item Added (Backup)',
+                        'Item added to backup server. It will be synced to primary server when available.',
+                        [{ text: 'OK', onPress: () => navigation.goBack() }]
+                    );
+                } else {
+                    Alert.alert(
+                        'Item Added (Backup)',
+                        'Item added to backup server.',
+                        [{ text: 'OK', onPress: () => navigation.goBack() }]
+                    );
+                }
+            } else {
+                // Both servers failed
+                Alert.alert(
+                    'Error',
+                    'Failed to add item to any server. Please check your connection and try again.'
+                );
+                setLoading(false);
+            }
+
+        } catch (error) {
+            console.error('Unexpected error:', error);
+            Alert.alert('Error', 'An unexpected error occurred.');
             setLoading(false);
         }
     };
+
+    // Check primary server status when component mounts
+    useEffect(() => {
+        checkPrimaryServer();
+    }, []);
 
     return (
         <ScrollView style={styles.container} contentContainerStyle={styles.content}>
@@ -104,12 +270,15 @@ export default function AddScreen({ navigation }) {
                 onPress={handleAdd}
                 disabled={loading}
             >
-                <Text style={styles.btnText}>Add Item</Text>
+                <Text style={styles.btnText}>
+                    {loading ? 'Adding...' : 'Add Item'}
+                </Text>
             </TouchableOpacity>
 
             <TouchableOpacity
                 style={[styles.button, styles.cancelBtn]}
                 onPress={() => navigation.goBack()}
+                disabled={loading}
             >
                 <Text style={styles.btnText}>Go Back</Text>
             </TouchableOpacity>
