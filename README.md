@@ -26,6 +26,7 @@ The application connects to a backend **web service (API)** to retrieve and stor
 
 This app communicates with a backend web service using HTTP requests.  
 The table below documents the available API routes used by the mobile application.
+
 Link to Server Github:
 https://github.com/OZY2/CA2_Team11_Server.git
 
