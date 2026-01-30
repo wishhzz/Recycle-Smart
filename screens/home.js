@@ -97,7 +97,7 @@ export default function HomeScreen({ navigation }) {
     return (
         <SafeAreaView style={styles.container}>
             <View style={styles.header}>
-                <Ionicons name="leaf" size={80} color="#2E7D32" />
+                <Ionicons name="leaf" size={80} color="#113f12" />
                 <Text style={styles.title}>RecycleSmart</Text>
                 <Text style={styles.tagline}>Small steps for a greener Singapore</Text>
             </View>
@@ -145,7 +145,7 @@ export default function HomeScreen({ navigation }) {
                     style={styles.summaryButton}
                     onPress={() => setSummaryOpen(true)}
                 >
-                    <Ionicons name="analytics" size={22} color="#0e1b13" style={{ marginRight: 10 }} />
+                    <Ionicons name="analytics" size={22} color="#113f12" style={{ marginRight: 10 }} />
                     <Text style={styles.summaryText}>View Weekly Summary</Text>
                 </TouchableOpacity>
 
@@ -282,11 +282,11 @@ const styles = StyleSheet.create({
     },
     progressBarFill: {
         height: '100%',
-        backgroundColor: '#2E7D32',
+        backgroundColor: '#113f12',
     },
     congratsText: {
         marginTop: 8,
-        color: '#2E7D32',
+        color: '#113f12',
         fontWeight: '800',
     },
     footer: {
@@ -310,7 +310,7 @@ const styles = StyleSheet.create({
         fontWeight: '900',
     },
     mainButton: {
-        backgroundColor: '#2E7D32',
+        backgroundColor: '#113f12',
         flexDirection: 'row',
         padding: 20,
         borderRadius: 16,
@@ -327,7 +327,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     secondaryButtonText: {
-        color: '#2E7D32',
+        color: '#113f12',
         fontWeight: '600',
     },
     backdrop: {
@@ -367,7 +367,7 @@ const styles = StyleSheet.create({
     },
     breakdownLabel: {
         fontWeight: '700',
-        color: '#2E7D32',
+        color: '#113f12',
     },
     breakdownValue: {
         fontWeight: '900',
@@ -381,14 +381,14 @@ const styles = StyleSheet.create({
     highlightLabel: {
         fontSize: 12,
         fontWeight: '800',
-        color: '#2E7D32',
+        color: '#113f12',
     },
     highlightValue: {
         fontSize: 22,
         fontWeight: '900',
     },
     closeBtn: {
-        backgroundColor: '#2E7D32',
+        backgroundColor: '#113f12',
         paddingVertical: 14,
         borderRadius: 14,
         alignItems: 'center',

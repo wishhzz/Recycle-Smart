@@ -64,13 +64,13 @@ const styles = StyleSheet.create({
         marginTop: 4,
         fontSize: 14,
         fontWeight: '700',
-        color: '#2E7D32',
+        color: '#113f12',
     },
 
     quantity: {
         marginTop: 6,
         fontSize: 13,
-        color: '#555',
+        color: '#113f12',
         fontWeight: '600',
     },
 });

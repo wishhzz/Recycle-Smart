@@ -76,7 +76,7 @@ export default function ListScreen({ navigation }) {
         if (loading) {
             return (
                 <View style={styles.centerContainer}>
-                    <ActivityIndicator size="large" color="#2E7D32" />
+                    <ActivityIndicator size="large" color="#113f12" />
                     <Text style={styles.emptyText}>Loading items...</Text>
                 </View>
             );
