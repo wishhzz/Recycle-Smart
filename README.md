@@ -1,24 +1,24 @@
-[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/sikCRFk_)
-# App Name
-
-A brief description of the mobile application and its purpose.  
-(Example: This app allows users to manage tasks and sync data with a backend web service.)
+[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/zhKErlDQ)
+# RecycleSmart
 
 ---
 
 ## What is this app about?
 
-This mobile application is developed as part of a team project.  
-It connects to a backend **web service (API)** to retrieve and store data, ensuring that information persists across sessions and devices.
+RecycleSmart is a mobile application developed as part of a team project.  
+The app focuses on promoting recycling awareness and encouraging sustainable habits by allowing users to view, manage, and track recyclable items.
+
+The application connects to a backend **web service (API)** to retrieve and store recycling-related data, ensuring that information persists across sessions and devices.
 
 ---
 
 ## Notable features of the app
 
-- User-friendly mobile interface
+- Clean and user-friendly interface with a sustainability-focused theme
 - Integration with a backend web service
 - Data stored and retrieved via RESTful API calls
-- Error handling and input validation
+- Item management features (view, edit, delete recyclable items)
+- Informative UI elements to promote recycling awareness
 
 ---
 
@@ -31,11 +31,11 @@ The table below documents the available API routes used by the mobile applicatio
 
 | Route | HTTP Method | Description | Request Body / Parameters |
 |------|------------|-------------|----------------------------|
-| `/users/login` | POST | Authenticates a user | JSON (email, password) |
-| `/users/register` | POST | Registers a new user | JSON (name, email, password) |
-| `/items` | GET | Retrieves all items | None |
-| `/items/:id` | PUT | Updates an existing item | URL param + JSON body |
-| `/items/:id` | DELETE | Deletes an item | URL param |
+| `/allrecyclable` | GET | Retrieves all recyclable items | None |
+| `/recyclable/:id` | GET | Retrieves a single recyclable item by ID | URL param (`id`) |
+| `/addrecyclable` | POST | Creates a new recyclable item | JSON body (`image`, `name`, `material`, `quantity`) |
+| `/recyclable/:id` | PUT | Updates an existing recyclable item | URL param (`id`) + JSON body |
+| `/recyclable/:id` | DELETE | Deletes a recyclable item | URL param (`id`) |
 
 ---
 
@@ -43,21 +43,35 @@ The table below documents the available API routes used by the mobile applicatio
 
 The screenshots below showcase the key screens of the mobile application.
 
-![Login Screen](./docs/placeholder.jpg)  
-*Login Screen*
+<div style="display: flex; gap: 16px; flex-wrap: wrap;">
 
-![Home Screen](./docs/placeholder.jpg)  
-*Home Screen*
+  <div align="center">
+    <p><b>Home Screen</b></p>
+    <img src="assets/C346_CA2_1.png" width="180" />
+  </div>
 
-![Add Item Screen](./docs/placeholder.jpg)  
-*Add Item Screen*
+  <div align="center">
+    <p><b>Weekly Summary</b></p>
+    <img src="assets/C346_CA2_2.png" width="180" />
+  </div>
 
----
+  <div align="center">
+    <p><b>All Collections</b></p>
+    <img src="assets/C346_CA2_3.png" width="180" />
+  </div>
 
-## Video walkthrough of the app
+  <div align="center">
+    <p><b>Add Recyclable Item</b></p>
+    <img src="assets/C346_CA2_4.png" width="180" />
+  </div>
 
-A short video demonstrating the features and flow of the application:  
-https://www.youtube.com/watch?v=somevideoplaceholder
+  <div align="center">
+    <p><b>Edit Recyclable Item</b></p>
+    <img src="assets/C346_CA2_5.png" width="180" />
+  </div>
+
+</div>
+
 
 ---
 
@@ -65,10 +79,11 @@ https://www.youtube.com/watch?v=somevideoplaceholder
 
 As this is a team project, each member’s role and contributions are documented below.
 
-| Name | Role | Responsibilities |
-|------|------|------------------|
-| Student A | Frontend Developer | UI design, layout, screen navigation |
-| Student B | Backend Developer | API routes, database integration |
-| Student C | Project Manager | Planning, coordination, documentation |
+| Name   | Role | Responsibilities |
+|--------|------|------------------|
+| Naufal | Frontend Developer | Implemented add, edit, and delete functionality for recyclable items. Developed dynamic home screen components including live item and material counts, recycling tip card, weekly goal progress display, and the weekly summary feature. |
+| Wishal |  |  |
+| Zi Yao |  |  |
+
 
 ---
