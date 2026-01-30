@@ -26,6 +26,8 @@ The application connects to a backend **web service (API)** to retrieve and stor
 
 This app communicates with a backend web service using HTTP requests.  
 The table below documents the available API routes used by the mobile application.
+Link to Server Github:
+https://github.com/OZY2/CA2_Team11_Server.git
 
 ### API Routes Documentation
 
@@ -83,7 +85,7 @@ As this is a team project, each member’s role and contributions are documented
 |--------|------|------------------|
 | Naufal | Frontend Developer | Implemented add, edit, and delete functionality for recyclable items. Developed dynamic home screen components including live item and material counts, recycling tip card, weekly goal progress display, and the weekly summary feature. |
 | Wishal |  |  |
-| Zi Yao |  |  |
+| Zi Yao | Backend Developer | Made the Database and created the routes and also made the webserver I also created backup web service that runs in place incase primary fails. |
 
 
 ---
