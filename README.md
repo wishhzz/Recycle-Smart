@@ -85,7 +85,7 @@ As this is a team project, each member’s role and contributions are documented
 | Name   | Role | Responsibilities |
 |--------|------|------------------|
 | Naufal | Frontend Developer | Implemented add, edit, and delete functionality for recyclable items. Developed dynamic home screen components including live item and material counts, recycling tip card, weekly goal progress display, and the weekly summary feature. |
-| Wishal |  |  |
+| Wishal | Frontend Developer & Project Management |Setting up of project, implemented navigation, styling of css for all pages, made sure the team was on track with tasks assigned and assisted with debugging.  |
 | Zi Yao | Backend Developer | Made the Database and created the routes and also made the webserver I also created backup web service that runs in place incase primary fails. |
 
 
